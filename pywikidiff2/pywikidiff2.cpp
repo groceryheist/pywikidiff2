@@ -7,7 +7,6 @@
 #include "../mediawiki-php-wikidiff2/src/lib/TableFormatter.h"
 #include "../mediawiki-php-wikidiff2/src/lib/InlineFormatter.h"
 #include "../mediawiki-php-wikidiff2/src/lib/InlineJSONFormatter.h"
-
 using wikidiff2::Wikidiff2;
 using wikidiff2::TableFormatter;
 using wikidiff2::Formatter;
@@ -95,7 +94,7 @@ static PyObject *pywikidiff2_inline_json_diff(pywikidiff2Obj *self, PyObject *ar
   static char* kwdlist[] = {"text1", "text2", "numContextLines", NULL};
   char* text1;
   char* text2;
-  long numContextLines;
+  long numContextLines = NULL;
   if (!PyArg_ParseTupleAndKeywords(args, kwargs, "ss|$i",
 				   kwdlist,
 				   &text1,
@@ -105,10 +104,13 @@ static PyObject *pywikidiff2_inline_json_diff(pywikidiff2Obj *self, PyObject *ar
     PyErr_SetString(PyExc_ValueError, "Error in arguments to inline_json_diff");
     return NULL;
   }
-
+  if(numContextLines == NULL){
+    *(&self->config.numContextLines) = numContextLines;
+  } 
   Wikidiff2 wikidiff2( *(&self->config));
-  size_t text1_len = sizeof(text1);
-  size_t text2_len = sizeof(text2);
+  size_t text1_len = strlen(text1);
+  size_t text2_len = strlen(text2);
+
   Wikidiff2::String text1String(text1, text1_len);
   Wikidiff2::String text2String(text2, text2_len);
   
@@ -116,6 +118,7 @@ static PyObject *pywikidiff2_inline_json_diff(pywikidiff2Obj *self, PyObject *ar
   wikidiff2.addFormatter(formatter);
   wikidiff2.execute(text1String, text2String);
   Wikidiff2::String ret = formatter.getResult().str();
+  PySys_WriteStdout(ret.c_str());
   return PyUnicode_FromFormat("%s",ret.c_str());
 };
 
