@@ -104,7 +104,7 @@ static PyObject *pywikidiff2_inline_json_diff(pywikidiff2Obj *self, PyObject *ar
     PyErr_SetString(PyExc_ValueError, "Error in arguments to inline_json_diff");
     return NULL;
   }
-  if(numContextLines == NULL){
+  if(numContextLines != NULL){
     *(&self->config.numContextLines) = numContextLines;
   } 
   Wikidiff2 wikidiff2( *(&self->config));
@@ -118,7 +118,6 @@ static PyObject *pywikidiff2_inline_json_diff(pywikidiff2Obj *self, PyObject *ar
   wikidiff2.addFormatter(formatter);
   wikidiff2.execute(text1String, text2String);
   Wikidiff2::String ret = formatter.getResult().str();
-  PySys_WriteStdout(ret.c_str());
   return PyUnicode_FromFormat("%s",ret.c_str());
 };
 
